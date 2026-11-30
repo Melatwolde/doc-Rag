@@ -167,8 +167,17 @@ if search_triggered:
 
             with col1:
                 st.subheader("Generated Answer")
-                st.caption("Extractive answer assembled from cited documentation passages.")
-                st.markdown(response["answer"])
+                st.caption("Key points from the retrieved documentation.")
+                for chunk in response.get("reranked_chunks", []):
+                    metadata = chunk.get("metadata", {})
+                    section_title = chunk.get("section_title") or metadata.get("section_title") or "Documentation"
+                    content = " ".join(chunk.get("content", "").split())
+                    preview = content[:240].rsplit(" ", 1)[0]
+                    if len(content) > 240:
+                        preview += "..."
+                    st.markdown(f"- **{section_title}**")
+                    if preview:
+                        st.caption(preview)
                 st.caption(f"End-to-end latency: {response.get('latency_ms', 0.0):.2f} ms")
 
                 st.markdown("### Citations & Sources")

@@ -6,8 +6,8 @@
       "citation_accuracy": 57.1,
       "correct_abstention_rate": 66.7,
       "false_abstention_rate": 0.0,
-      "mean_latency_ms": 17.01,
-      "p95_latency_ms": 18.93
+      "mean_latency_ms": 16.85,
+      "p95_latency_ms": 17.71
     },
     {
       "threshold": 0.45,
@@ -15,8 +15,8 @@
       "citation_accuracy": 61.5,
       "correct_abstention_rate": 100.0,
       "false_abstention_rate": 0.0,
-      "mean_latency_ms": 13.47,
-      "p95_latency_ms": 15.35
+      "mean_latency_ms": 16.62,
+      "p95_latency_ms": 17.65
     },
     {
       "threshold": 0.7,
@@ -24,8 +24,8 @@
       "citation_accuracy": 60.0,
       "correct_abstention_rate": 100.0,
       "false_abstention_rate": 23.1,
-      "mean_latency_ms": 16.33,
-      "p95_latency_ms": 19.19
+      "mean_latency_ms": 11.83,
+      "p95_latency_ms": 13.47
     }
   ],
   "records": {
@@ -36,7 +36,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 24.82
+        "latency_ms": 17.31
       },
       {
         "query": "for statements",
@@ -44,7 +44,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 16.96
+        "latency_ms": 15.57
       },
       {
         "query": "defining functions",
@@ -52,7 +52,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 16.26
+        "latency_ms": 17.39
       },
       {
         "query": "dictionaries",
@@ -60,7 +60,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 14.36
+        "latency_ms": 15.85
       },
       {
         "query": "Reading and Writing Files",
@@ -68,7 +68,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 17.35
+        "latency_ms": 16.61
       },
       {
         "query": "Handling Exceptions",
@@ -76,7 +76,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 15.51
+        "latency_ms": 15.69
       },
       {
         "query": "Inheritance",
@@ -84,7 +84,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 18.75
+        "latency_ms": 15.4
       },
       {
         "query": "How do you make decisions and branch your code based on conditions?",
@@ -92,7 +92,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 18.93
+        "latency_ms": 17.71
       },
       {
         "query": "How can I loop over items in a list or a sequence?",
@@ -100,7 +100,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 15.96
+        "latency_ms": 17.2
       },
       {
         "query": "What is the best way to organize code into reusable blocks and modules?",
@@ -108,7 +108,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 16.28
+        "latency_ms": 17.46
       },
       {
         "query": "How do I catch errors so my script doesn't crash when something goes wrong?",
@@ -116,7 +116,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 16.61
+        "latency_ms": 17.65
       },
       {
         "query": "How do classes and object-oriented programming work in Python?",
@@ -124,7 +124,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 15.94
+        "latency_ms": 16.93
       },
       {
         "query": "How do you store collections of key-value data efficiently?",
@@ -132,7 +132,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 15.06
+        "latency_ms": 18.47
       },
       {
         "query": "How do I configure a Kubernetes service mesh in this project?",
@@ -140,7 +140,7 @@
         "is_abstaining": true,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 15.96
+        "latency_ms": 17.14
       },
       {
         "query": "What is the company holiday policy?",
@@ -148,7 +148,7 @@
         "is_abstaining": true,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 16.6
+        "latency_ms": 16.35
       },
       {
         "query": "How can I train a computer vision model with these documents?",
@@ -156,7 +156,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 16.88
+        "latency_ms": 16.81
       }
     ],
     "0.45": [
@@ -166,7 +166,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 14.02
+        "latency_ms": 15.75
       },
       {
         "query": "for statements",
@@ -174,7 +174,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 13.77
+        "latency_ms": 16.23
       },
       {
         "query": "defining functions",
@@ -182,7 +182,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 12.03
+        "latency_ms": 16.58
       },
       {
         "query": "dictionaries",
@@ -190,7 +190,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 12.2
+        "latency_ms": 14.8
       },
       {
         "query": "Reading and Writing Files",
@@ -198,7 +198,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 13.22
+        "latency_ms": 16.98
       },
       {
         "query": "Handling Exceptions",
@@ -206,7 +206,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 12.04
+        "latency_ms": 16.02
       },
       {
         "query": "Inheritance",
@@ -214,7 +214,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 12.02
+        "latency_ms": 14.77
       },
       {
         "query": "How do you make decisions and branch your code based on conditions?",
@@ -222,7 +222,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 13.05
+        "latency_ms": 17.22
       },
       {
         "query": "How can I loop over items in a list or a sequence?",
@@ -230,7 +230,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 13.67
+        "latency_ms": 16.95
       },
       {
         "query": "What is the best way to organize code into reusable blocks and modules?",
@@ -238,7 +238,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 14.91
+        "latency_ms": 18.15
       },
       {
         "query": "How do I catch errors so my script doesn't crash when something goes wrong?",
@@ -246,7 +246,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 15.58
+        "latency_ms": 17.59
       },
       {
         "query": "How do classes and object-oriented programming work in Python?",
@@ -254,7 +254,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 14.61
+        "latency_ms": 17.32
       },
       {
         "query": "How do you store collections of key-value data efficiently?",
@@ -262,7 +262,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 14.03
+        "latency_ms": 16.87
       },
       {
         "query": "How do I configure a Kubernetes service mesh in this project?",
@@ -270,7 +270,7 @@
         "is_abstaining": true,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 15.35
+        "latency_ms": 17.65
       },
       {
         "query": "What is the company holiday policy?",
@@ -278,7 +278,7 @@
         "is_abstaining": true,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 12.04
+        "latency_ms": 16.17
       },
       {
         "query": "How can I train a computer vision model with these documents?",
@@ -286,7 +286,7 @@
         "is_abstaining": true,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 12.92
+        "latency_ms": 16.92
       }
     ],
     "0.7": [
@@ -296,7 +296,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 13.36
+        "latency_ms": 10.27
       },
       {
         "query": "for statements",
@@ -304,7 +304,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 14.22
+        "latency_ms": 10.32
       },
       {
         "query": "defining functions",
@@ -312,7 +312,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 19.19
+        "latency_ms": 10.1
       },
       {
         "query": "dictionaries",
@@ -320,7 +320,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 16.44
+        "latency_ms": 10.01
       },
       {
         "query": "Reading and Writing Files",
@@ -328,7 +328,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 17.36
+        "latency_ms": 10.77
       },
       {
         "query": "Handling Exceptions",
@@ -336,7 +336,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 14.78
+        "latency_ms": 10.98
       },
       {
         "query": "Inheritance",
@@ -344,7 +344,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 19.57
+        "latency_ms": 9.76
       },
       {
         "query": "How do you make decisions and branch your code based on conditions?",
@@ -352,7 +352,7 @@
         "is_abstaining": true,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 16.04
+        "latency_ms": 11.34
       },
       {
         "query": "How can I loop over items in a list or a sequence?",
@@ -360,7 +360,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 16.7
+        "latency_ms": 11.66
       },
       {
         "query": "What is the best way to organize code into reusable blocks and modules?",
@@ -368,7 +368,7 @@
         "is_abstaining": true,
         "has_relevant_evidence": true,
         "has_relevant_citation": false,
-        "latency_ms": 18.27
+        "latency_ms": 11.94
       },
       {
         "query": "How do I catch errors so my script doesn't crash when something goes wrong?",
@@ -376,7 +376,7 @@
         "is_abstaining": true,
         "has_relevant_evidence": true,
         "has_relevant_citation": false,
-        "latency_ms": 17.01
+        "latency_ms": 11.85
       },
       {
         "query": "How do classes and object-oriented programming work in Python?",
@@ -384,7 +384,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 18.09
+        "latency_ms": 11.36
       },
       {
         "query": "How do you store collections of key-value data efficiently?",
@@ -392,7 +392,7 @@
         "is_abstaining": false,
         "has_relevant_evidence": true,
         "has_relevant_citation": true,
-        "latency_ms": 14.72
+        "latency_ms": 13.37
       },
       {
         "query": "How do I configure a Kubernetes service mesh in this project?",
@@ -400,7 +400,7 @@
         "is_abstaining": true,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 15.55
+        "latency_ms": 12.81
       },
       {
         "query": "What is the company holiday policy?",
@@ -408,7 +408,7 @@
         "is_abstaining": true,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 14.34
+        "latency_ms": 13.47
       },
       {
         "query": "How can I train a computer vision model with these documents?",
@@ -416,7 +416,7 @@
         "is_abstaining": true,
         "has_relevant_evidence": false,
         "has_relevant_citation": false,
-        "latency_ms": 15.64
+        "latency_ms": 19.26
       }
     ]
   }

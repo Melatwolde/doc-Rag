@@ -2,7 +2,7 @@
   "summary": {
     "Recall@3": 69.2,
     "Recall@5": 69.2,
-    "Recall@10": 69.2
+    "Recall@10": 76.9
   },
   "records": [
     {
@@ -24,10 +24,10 @@
     {
       "query": "defining functions",
       "category": "Exact Technical",
-      "relevant_rank": null,
+      "relevant_rank": 7,
       "hit_at_3": false,
       "hit_at_5": false,
-      "hit_at_10": false
+      "hit_at_10": true
     },
     {
       "query": "dictionaries",
@@ -80,7 +80,7 @@
     {
       "query": "What is the best way to organize code into reusable blocks and modules?",
       "category": "Conceptual / Semantic",
-      "relevant_rank": 1,
+      "relevant_rank": 2,
       "hit_at_3": true,
       "hit_at_5": true,
       "hit_at_10": true
