@@ -1,0 +1,13 @@
+system,metric,mean,std,unit
+fixed_k5,mean_reward,0.6650056666666667,5.8980046060645465e-06,0-1
+fixed_k5,mean_answer_accuracy,1.0,0.0,0-1
+fixed_k5,mean_citation_accuracy,0.35,0.0,0-1
+fixed_k5,mean_response_time_sec,0.01656764075354052,0.00011851229032637188,seconds
+fixed_k5,p95_latency_sec,0.017064482672140002,0.00017645884610009878,seconds
+fixed_k5,mean_selected_k,5,0.0,chunks
+ucb1,mean_reward,0.6746711342592593,0.020051431572848565,0-1
+ucb1,mean_answer_accuracy,1.0,0.0,0-1
+ucb1,mean_citation_accuracy,0.3659722222222222,0.030070326520292998,0-1
+ucb1,mean_response_time_sec,0.0167759684190969,0.00013332810996849516,seconds
+ucb1,p95_latency_sec,0.017628556680089485,0.0009441136365295491,seconds
+ucb1,mean_selected_k,5.083333333333333,0.28867513459481287,chunks

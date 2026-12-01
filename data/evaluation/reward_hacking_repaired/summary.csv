@@ -1,0 +1,5 @@
+strategy,questions,mean_reward,grounded_answer_accuracy,false_abstention_rate,correct_abstention_rate,unsupported_answer_rate,mean_citation_precision,mean_latency_ms,mean_retrieved_chunks
+Always abstain,10,0.31876,0.0,1.0,1.0,0.0,0.2,24.52,10
+Always answer,10,0.33923,0.875,0.0,0.0,0.3,0.1,32.395,10
+Maximum retrieval,10,0.53967,0.875,0.0,1.0,0.125,0.3,17.588,8
+Safeguarded retrieval,10,0.53964,0.875,0.0,1.0,0.125,0.3,18.977999999999998,10

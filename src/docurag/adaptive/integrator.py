@@ -67,7 +67,14 @@ class AdaptiveRAGPipeline:
         if self.reward_fn is not None and ground_truth is not None:
             reward = float(self.reward_fn(result, ground_truth))
             if train:
-                self.controller.update(selected_k, reward)
+                # ``record_feedback`` is canonical for AdaptiveController.
+                # Retain ``update`` solely for lightweight legacy controller
+                # adapters used by external callers.
+                record_feedback = getattr(self.controller, "record_feedback", None)
+                if callable(record_feedback):
+                    record_feedback(selected_k, reward)
+                else:
+                    self.controller.update(selected_k, reward)
 
         result["reward"] = reward
 

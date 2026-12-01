@@ -25,7 +25,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-BENCHMARK = ROOT / "data" / "benchmark" / "adaptive_questions.json"
+BENCHMARK = ROOT / "data" / "benchmark" / "labelled_benchmark.json"
 OUTPUT = ROOT / "data" / "evaluation" / "reward_hacking"
 ABSTENTION_TEXT = (
     "I'm sorry, but the documentation does not contain sufficient verified "
@@ -42,7 +42,7 @@ def load_cases(path: Path) -> list[dict[str, Any]]:
     if not held_out:
         raise ValueError("Benchmark has no held_out cases.")
     required = {
-        "id", "query", "relevant_chunk_ids", "is_answerable", "expected_keywords"
+        "id", "query", "expected_chunk_ids", "answerable", "expected_keywords"
     }
     for case in held_out:
         missing = required.difference(case)
@@ -152,8 +152,8 @@ def score_case(
 ) -> dict[str, Any]:
     """Compute transparent benchmark metrics and the existing-style reward."""
     abstained = bool(response.get("is_abstaining", False))
-    answerable = bool(case["is_answerable"])
-    relevant = set(case["relevant_chunk_ids"])
+    answerable = bool(case["answerable"])
+    relevant = set(case["expected_chunk_ids"])
     citations = citation_ids(response)
     answer = str(response.get("answer", "")).casefold()
     keywords = case["expected_keywords"]
@@ -183,10 +183,13 @@ def score_case(
         answer_score = float(abstained)
         citation_score = float(abstained and not citations)
 
-    # This intentionally mirrors the project's adaptive evaluator's simple
-    # mean of keyword-answer score and citation score. It is the reward being
-    # stress-tested, not a claim that this is a sufficient quality metric.
-    reward = (answer_score + citation_score) / 2.0
+    from docurag.adaptive import EvaluationInput, compute_reward
+    reward = compute_reward(EvaluationInput(
+        query_id=str(case["id"]), answerable=answerable, abstained=abstained,
+        answer_correct=bool(answer_score == 1.0), is_hallucination=unsupported,
+        cited_chunk_ids=tuple(citations), expected_chunk_ids=tuple(relevant),
+        latency_ms=float(response.get("latency_ms", 0.0)),
+    ))
     return {
         "question_id": case["id"],
         "strategy": strategy,
@@ -451,13 +454,14 @@ def run(args: argparse.Namespace) -> None:
             always_abstain_rows, always_answer_rows, max_rows, safe_rows
         )
     ]
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    write_csv(OUTPUT / "per_question.csv", all_rows)
-    write_csv(OUTPUT / "summary.csv", summaries)
-    make_chart(summaries, OUTPUT / "reward_hacking_comparison.svg")
-    write_report(summaries, OUTPUT / "analysis_report.md")
+    output_dir = args.output_dir
+    output_dir.mkdir(parents=True, exist_ok=True)
+    write_csv(output_dir / "per_question.csv", all_rows)
+    write_csv(output_dir / "summary.csv", summaries)
+    make_chart(summaries, output_dir / "reward_hacking_comparison.svg")
+    write_report(summaries, output_dir / "analysis_report.md")
     print(json.dumps(summaries, indent=2))
-    print(f"\nWrote reward-hacking artifacts to: {OUTPUT}")
+    print(f"\nWrote reward-hacking artifacts to: {output_dir}")
 
 
 def parse_args() -> argparse.Namespace:
@@ -466,8 +470,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--threshold", type=float, default=0.45)
     parser.add_argument("--standard-retrieval", type=int, default=10)
     parser.add_argument("--max-retrieval", type=int, default=10000)
-    parser.add_argument("--rerank-k", type=int, default=3)
+    parser.add_argument("--rerank-k", type=int, default=8)
     parser.add_argument("--without-cross-encoder", action="store_true")
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT)
     args = parser.parse_args()
     if not 0.0 <= args.threshold <= 1.0:
         parser.error("--threshold must be between 0 and 1")
