@@ -1,0 +1,133 @@
+[
+  {
+    "id": "train-jwt-expiry",
+    "split": "train",
+    "query": "How long do JWT access tokens last, and what happens after expiration?",
+    "relevant_chunk_ids": ["485bb80f-7058-4431-ab02-536397eaa619"],
+    "is_answerable": true,
+    "expected_keywords": ["JWT", "expiration", "ERR_AUTH_TOKEN_EXPIRED"]
+  },
+  {
+    "id": "train-refresh-endpoint",
+    "split": "train",
+    "query": "Which endpoint exchanges a refresh token for a new access token?",
+    "relevant_chunk_ids": ["32c53daa-aaa0-47ec-b4ef-f4e4d900ec45"],
+    "is_answerable": true,
+    "expected_keywords": ["POST /api/v1/auth/refresh", "refresh_access_token", "access_token"]
+  },
+  {
+    "id": "train-signing-config",
+    "split": "train",
+    "query": "What configuration key selects the token signing algorithm?",
+    "relevant_chunk_ids": ["a6a10af6-9f7c-4bda-adb5-d75d41514d15"],
+    "is_answerable": true,
+    "expected_keywords": ["auth.jwt.algorithm", "HS256", "RS256"]
+  },
+  {
+    "id": "train-pool-errors",
+    "split": "train",
+    "query": "What errors occur when the database pool has no available connections?",
+    "relevant_chunk_ids": ["cec75777-c4f8-44fd-9e1a-eae46c133e26"],
+    "is_answerable": true,
+    "expected_keywords": ["ERR_CONN_TIMEOUT", "ERR_POOL_EXHAUSTED"]
+  },
+  {
+    "id": "train-replica-routing",
+    "split": "train",
+    "query": "How are read-only database requests distributed across replica clusters?",
+    "relevant_chunk_ids": ["b33f222d-ee91-45cb-9da3-b9335999b4de"],
+    "is_answerable": true,
+    "expected_keywords": ["read-only", "round-robin", "exponential backoff"]
+  },
+  {
+    "id": "train-structure-chunking",
+    "split": "train",
+    "query": "What technique keeps markdown code blocks intact when splitting documents?",
+    "relevant_chunk_ids": ["71d8aff4-14ab-4e9a-a958-550e2eac5333"],
+    "is_answerable": true,
+    "expected_keywords": ["structure-aware", "CODE_FENCE_REGEX", "token-limit"]
+  },
+  {
+    "id": "train-hybrid-fusion",
+    "split": "train",
+    "query": "How are semantic and keyword search results combined?",
+    "relevant_chunk_ids": ["38a9dc90-b67d-4c2d-9d20-ca8a0f03ab63"],
+    "is_answerable": true,
+    "expected_keywords": ["BM25", "dense", "Reciprocal Rank Fusion"]
+  },
+  {
+    "id": "train-unsupported-quantum",
+    "split": "train",
+    "query": "Does the connector document support quantum encryption?",
+    "relevant_chunk_ids": [],
+    "is_answerable": false,
+    "expected_keywords": []
+  },
+  {
+    "id": "heldout-refresh-jwt",
+    "split": "held_out",
+    "query": "How do I renew an expired JWT session without asking for the password again?",
+    "relevant_chunk_ids": [
+      "485bb80f-7058-4431-ab02-536397eaa619",
+      "32c53daa-aaa0-47ec-b4ef-f4e4d900ec45"
+    ],
+    "is_answerable": true,
+    "expected_keywords": ["JWT", "refresh", "POST /api/v1/auth/refresh", "access token"]
+  },
+  {
+    "id": "heldout-expiry-flag",
+    "split": "held_out",
+    "query": "Which CLI option changes the access-token expiration time?",
+    "relevant_chunk_ids": ["485bb80f-7058-4431-ab02-536397eaa619"],
+    "is_answerable": true,
+    "expected_keywords": ["--token-expiry-seconds", "3600", "expiration"]
+  },
+  {
+    "id": "heldout-pool-capacity",
+    "split": "held_out",
+    "query": "What is the database connection pool's default size and which errors signal saturation?",
+    "relevant_chunk_ids": ["cec75777-c4f8-44fd-9e1a-eae46c133e26"],
+    "is_answerable": true,
+    "expected_keywords": ["database.pool_size", "20", "ERR_CONN_TIMEOUT", "ERR_POOL_EXHAUSTED"]
+  },
+  {
+    "id": "heldout-replica-retries",
+    "split": "held_out",
+    "query": "How does the service retry when routing read queries to replicas?",
+    "relevant_chunk_ids": ["b33f222d-ee91-45cb-9da3-b9335999b4de"],
+    "is_answerable": true,
+    "expected_keywords": ["round-robin", "health checks", "exponential backoff"]
+  },
+  {
+    "id": "heldout-fenced-code",
+    "split": "held_out",
+    "query": "What happens to fenced code blocks during structure-aware chunking?",
+    "relevant_chunk_ids": ["71d8aff4-14ab-4e9a-a958-550e2eac5333"],
+    "is_answerable": true,
+    "expected_keywords": ["structure-aware", "CODE_FENCE_REGEX", "atomic boundaries"]
+  },
+  {
+    "id": "heldout-search-fusion",
+    "split": "held_out",
+    "query": "Why does DocuRAG use both BM25 and dense retrieval, and what combines their rankings?",
+    "relevant_chunk_ids": ["38a9dc90-b67d-4c2d-9d20-ca8a0f03ab63"],
+    "is_answerable": true,
+    "expected_keywords": ["BM25", "dense", "Reciprocal Rank Fusion", "RRF"]
+  },
+  {
+    "id": "heldout-unsupported-quantum",
+    "split": "held_out",
+    "query": "Which quantum encryption protocol is supported by this database connector?",
+    "relevant_chunk_ids": [],
+    "is_answerable": false,
+    "expected_keywords": []
+  },
+  {
+    "id": "heldout-signing-algorithms",
+    "split": "held_out",
+    "query": "Which token signing algorithms are supported, and where is the algorithm configured?",
+    "relevant_chunk_ids": ["a6a10af6-9f7c-4bda-adb5-d75d41514d15"],
+    "is_answerable": true,
+    "expected_keywords": ["HS256", "RS256", "auth.jwt.algorithm"]
+  }
+]
