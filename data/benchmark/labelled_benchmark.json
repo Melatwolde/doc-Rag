@@ -1,0 +1,297 @@
+[
+  {
+    "id": "train-scopes-search-order",
+    "split": "train",
+    "query": "In what order does Python search nested scopes when resolving an unqualified name?",
+    "answerable": true,
+    "expected_answer": "Python searches up to four nested scopes in order: the innermost local scope, the scopes of any enclosing functions (nearest first), the current module's global namespace, and finally the outermost built-in names.",
+    "expected_chunk_ids": [
+      "6fd025b9-2723-4614-9b56-b7fdedc04de5"
+    ],
+    "expected_keywords": [
+      "local",
+      "enclosing",
+      "global",
+      "built-in"
+    ],
+    "source_file": "python_classes.md"
+  },
+  {
+    "id": "train-name-mangling",
+    "split": "train",
+    "query": "How does Python's name mangling transform class-private identifiers?",
+    "answerable": true,
+    "expected_answer": "Any identifier of the form __spam (with at least two leading underscores and at most one trailing underscore) inside a class definition is textually replaced with _classname__spam, where classname is the current class name with leading underscores stripped.",
+    "expected_chunk_ids": [
+      "b77c743f-92d7-40a5-b4da-693f27177d55"
+    ],
+    "expected_keywords": [
+      "name mangling",
+      "__spam",
+      "_classname__spam"
+    ],
+    "source_file": "python_classes.md"
+  },
+  {
+    "id": "train-range-behavior",
+    "split": "train",
+    "query": "Does range() return a list in Python, and is its end point included?",
+    "answerable": true,
+    "expected_answer": "No. The given end point is never part of the generated sequence, and range() returns an iterable object that yields successive items on demand rather than creating a list.",
+    "expected_chunk_ids": [
+      "655a30d6-e941-4e0b-9ab6-ebd2bf1f7bc2"
+    ],
+    "expected_keywords": [
+      "end point",
+      "iterable",
+      "list"
+    ],
+    "source_file": "python_controlflow.md"
+  },
+  {
+    "id": "train-mutable-default-arg",
+    "split": "train",
+    "query": "How can you prevent a Python function's mutable default argument from being shared across calls?",
+    "answerable": true,
+    "expected_answer": "Use None as the default value (for example, L=None) and initialize a new mutable object such as an empty list inside the function body when the parameter is None.",
+    "expected_chunk_ids": [
+      "a69c6b1b-3d3a-40e0-ac3e-d3830b499306"
+    ],
+    "expected_keywords": [
+      "None",
+      "default",
+      "shared"
+    ],
+    "source_file": "python_controlflow.md"
+  },
+  {
+    "id": "train-list-remove-vs-pop",
+    "split": "train",
+    "query": "What is the difference between list.remove() and list.pop()?",
+    "answerable": true,
+    "expected_answer": "list.remove(value) deletes the first item equal to value and raises ValueError if not found, whereas list.pop(index=-1) removes and returns the item at the given position (or the last item if no index is given) and raises IndexError if the list is empty or the index is out of range.",
+    "expected_chunk_ids": [
+      "f0caf9e1-9365-4141-8d8f-94c8a2376de5"
+    ],
+    "expected_keywords": [
+      "ValueError",
+      "IndexError",
+      "return"
+    ],
+    "source_file": "python_datastructures.md"
+  },
+  {
+    "id": "train-empty-set-syntax",
+    "split": "train",
+    "query": "How do you create an empty set in Python without creating an empty dictionary?",
+    "answerable": true,
+    "expected_answer": "Use set() rather than {}, because {} creates an empty dictionary.",
+    "expected_chunk_ids": [
+      "d0a138af-6aea-45a1-a709-a33677df377f"
+    ],
+    "expected_keywords": [
+      "set()",
+      "{}",
+      "empty dictionary"
+    ],
+    "source_file": "python_datastructures.md"
+  },
+  {
+    "id": "train-try-except-order",
+    "split": "train",
+    "query": "How does Python match an exception against multiple except clauses in a try statement?",
+    "answerable": true,
+    "expected_answer": "At most one except handler is executed, matching the first except clause whose class is the exception's class or a base class of it; a derived class does not match instances of its base classes.",
+    "expected_chunk_ids": [
+      "0c3f693f-03de-4009-be6c-ee3159195501"
+    ],
+    "expected_keywords": [
+      "except",
+      "derived",
+      "base"
+    ],
+    "source_file": "python_errors.md"
+  },
+  {
+    "id": "train-with-open-files",
+    "split": "train",
+    "query": "Why is it good practice to use the with keyword when opening files?",
+    "answerable": true,
+    "expected_answer": "The with keyword ensures the file is properly closed after its suite finishes, even if an exception is raised, and is shorter than writing try-finally blocks.",
+    "expected_chunk_ids": [
+      "d952b1a9-f498-4803-95b4-c8a9a89dd0a0"
+    ],
+    "expected_keywords": [
+      "with",
+      "closed",
+      "exception"
+    ],
+    "source_file": "python_inputoutput.md"
+  },
+  {
+    "id": "train-unanswerable-kubernetes",
+    "split": "train",
+    "query": "How do I configure Kubernetes horizontal pod autoscaling in DocuRAG?",
+    "answerable": false,
+    "expected_answer": null,
+    "expected_chunk_ids": [],
+    "expected_keywords": [],
+    "source_file": null
+  },
+  {
+    "id": "train-unanswerable-quantum-connector",
+    "split": "train",
+    "query": "Which quantum encryption protocol is supported by this documentation's database connector?",
+    "answerable": false,
+    "expected_answer": null,
+    "expected_chunk_ids": [],
+    "expected_keywords": [],
+    "source_file": null
+  },
+  {
+    "id": "heldout-iterator-vs-generator",
+    "split": "held_out",
+    "query": "What makes Python generators more compact than class-based iterators?",
+    "answerable": true,
+    "expected_answer": "Generators use the yield statement in a regular function: __iter__() and __next__() are created automatically, local variables and execution state are saved between calls, and StopIteration is raised automatically when the generator terminates.",
+    "expected_chunk_ids": [
+      "2ac738b8-af05-44a7-b719-12702a9ce1e9"
+    ],
+    "expected_keywords": [
+      "yield",
+      "__iter__()",
+      "__next__()",
+      "StopIteration"
+    ],
+    "source_file": "python_classes.md"
+  },
+  {
+    "id": "heldout-function-no-return",
+    "split": "held_out",
+    "query": "What value does a Python function return if it has no return statement?",
+    "answerable": true,
+    "expected_answer": "Functions without a return statement still return the built-in value None, though the interactive interpreter normally suppresses printing None when it is the only value written.",
+    "expected_chunk_ids": [
+      "fb0c32d7-a0ce-4371-a1aa-7904a253cd88"
+    ],
+    "expected_keywords": [
+      "None",
+      "return"
+    ],
+    "source_file": "python_controlflow.md"
+  },
+  {
+    "id": "heldout-list-comprehension-tuples",
+    "split": "held_out",
+    "query": "What syntax rule applies when a list comprehension expression produces a tuple?",
+    "answerable": true,
+    "expected_answer": "If the expression in a list comprehension is a tuple, it must be parenthesized, such as [(x, x**2) for x in range(6)].",
+    "expected_chunk_ids": [
+      "585462a1-d542-493a-8427-2d2983cd0d89"
+    ],
+    "expected_keywords": [
+      "tuple",
+      "parenthesized"
+    ],
+    "source_file": "python_datastructures.md"
+  },
+  {
+    "id": "heldout-dict-merging-looping",
+    "split": "held_out",
+    "query": "How can multiple dictionaries be merged with unpacking, and how do you iterate over keys and values together?",
+    "answerable": true,
+    "expected_answer": "Dictionaries can be merged using dictionary unpacking via ** (for example {**odds, **evens}), and keys and values can be retrieved together when looping using the items() method.",
+    "expected_chunk_ids": [
+      "dd574962-1249-4255-8ad5-73cf69da62b5"
+    ],
+    "expected_keywords": [
+      "**",
+      "items()"
+    ],
+    "source_file": "python_datastructures.md"
+  },
+  {
+    "id": "heldout-syntax-vs-exceptions",
+    "split": "held_out",
+    "query": "How do syntax errors differ from exceptions in Python?",
+    "answerable": true,
+    "expected_answer": "Syntax errors are parsing errors detected before execution, whereas exceptions are errors detected during execution even when a statement or expression is syntactically correct.",
+    "expected_chunk_ids": [
+      "6d9049bb-3435-47ea-b278-c71671c7cc2e"
+    ],
+    "expected_keywords": [
+      "parsing",
+      "execution",
+      "exceptions"
+    ],
+    "source_file": "python_errors.md"
+  },
+  {
+    "id": "heldout-finally-exception-chaining",
+    "split": "held_out",
+    "query": "When does a finally clause execute, and how can you disable automatic exception chaining?",
+    "answerable": true,
+    "expected_answer": "A finally clause executes as the last task before the try statement completes regardless of whether an exception occurs, and automatic exception chaining can be disabled using raise ... from None.",
+    "expected_chunk_ids": [
+      "b7fde3b6-ab45-4fb2-8c54-d8d083db07cc"
+    ],
+    "expected_keywords": [
+      "finally",
+      "from None"
+    ],
+    "source_file": "python_errors.md"
+  },
+  {
+    "id": "heldout-file-read-eof-pickle",
+    "split": "held_out",
+    "query": "What does f.read() return at end of file, and why is pickle unsafe on untrusted data?",
+    "answerable": true,
+    "expected_answer": "At end of file, f.read() returns an empty string (''). Deserializing pickle data from an untrusted source is insecure because it can execute arbitrary code.",
+    "expected_chunk_ids": [
+      "9745b242-f8a4-4327-8c23-5b8b31a555a0",
+      "6efee1e5-a3a7-4cd4-8830-4eea5373172a"
+    ],
+    "expected_keywords": [
+      "empty string",
+      "pickle",
+      "arbitrary code"
+    ],
+    "source_file": "python_inputoutput.md"
+  },
+  {
+    "id": "heldout-module-search-path",
+    "split": "held_out",
+    "query": "Where does Python search when importing a module, and where are compiled .pyc files cached?",
+    "answerable": true,
+    "expected_answer": "Python first searches sys.builtin_module_names and then searches directories in sys.path (initialized from the input script's directory, PYTHONPATH, and site-packages). Compiled modules are cached in the __pycache__ directory as module.version.pyc.",
+    "expected_chunk_ids": [
+      "12a78877-b5c1-4776-b7a6-fc7fd1159d3b"
+    ],
+    "expected_keywords": [
+      "sys.builtin_module_names",
+      "sys.path",
+      "__pycache__"
+    ],
+    "source_file": "python_modules.md"
+  },
+  {
+    "id": "heldout-unanswerable-rust-borrow-checker",
+    "split": "held_out",
+    "query": "How does Rust's borrow checker enforce lifetime annotations across threads?",
+    "answerable": false,
+    "expected_answer": null,
+    "expected_chunk_ids": [],
+    "expected_keywords": [],
+    "source_file": null
+  },
+  {
+    "id": "heldout-unanswerable-company-pto",
+    "split": "held_out",
+    "query": "What is the company paid time off and holiday carryover policy?",
+    "answerable": false,
+    "expected_answer": null,
+    "expected_chunk_ids": [],
+    "expected_keywords": [],
+    "source_file": null
+  }
+]
