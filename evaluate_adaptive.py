@@ -11,6 +11,7 @@ import random
 import statistics
 import sys
 import time
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -20,11 +21,10 @@ SRC_DIR = ROOT_DIR / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-BENCHMARK_PATH = ROOT_DIR / "data" / "benchmark" / "adaptive_questions.json"
+BENCHMARK_PATH = ROOT_DIR / "data" / "benchmark" / "adaptive_questions_v2.json"
 OUTPUT_DIR = ROOT_DIR / "data" / "evaluation" / "adaptive"
 DEFAULT_SEEDS = (17, 42, 2025)
-RETRIEVAL_ARMS = (1, 2, 3, 4, 5)
-RERANK_K = 3
+RETRIEVAL_ARMS = (3, 5, 8)
 
 
 class FixedKPolicy:
@@ -35,7 +35,11 @@ class FixedKPolicy:
 
 
 class UCB1Policy:
-    """UCB1 multi-armed bandit over retrieval depths."""
+    """Compatibility adapter over the authoritative adaptive controller.
+
+    The evaluator deliberately contains no UCB implementation: selections,
+    validation, and updates all delegate to ``AdaptiveController``.
+    """
 
     def __init__(
         self,
@@ -44,49 +48,41 @@ class UCB1Policy:
         seed: int,
         exploration: float = math.sqrt(2.0),
     ) -> None:
+        from docurag.adaptive import AdaptiveController
         if not arms or len(set(arms)) != len(arms) or any(arm < 1 for arm in arms):
             raise ValueError("arms must be unique positive retrieval depths")
-        if not math.isfinite(exploration) or exploration < 0:
-            raise ValueError("exploration must be a finite non-negative value")
-        self.arms = arms
-        self.exploration = exploration
-        self._random = random.Random(seed)
-        self.counts = {arm: 0 for arm in arms}
-        self.reward_sums = {arm: 0.0 for arm in arms}
+        self.arms = tuple(arms)
+        self._temporary_state = tempfile.TemporaryDirectory()
+        self.controller = AdaptiveController(
+            actions=self.arms, seed=seed, exploration_weight=exploration,
+            state_path=Path(self._temporary_state.name) / "bandit.json", auto_save=False,
+        )
+
+    @property
+    def counts(self) -> dict[int, int]:
+        return {arm: self.controller.bandit.get_count(arm) for arm in self.arms}
+
+    @property
+    def reward_sums(self) -> dict[int, float]:
+        return {arm: self.controller.bandit.get_cumulative_reward(arm) for arm in self.arms}
 
     def select_k(self) -> int:
-        untried = [arm for arm in self.arms if self.counts[arm] == 0]
-        if untried:
-            return self._random.choice(untried)
-
-        total_pulls = sum(self.counts.values())
-        scores = {
-            arm: self.reward_sums[arm] / self.counts[arm]
-            + self.exploration
-            * math.sqrt(math.log(total_pulls) / self.counts[arm])
-            for arm in self.arms
-        }
-        best_score = max(scores.values())
-        best_arms = [
-            arm for arm, score in scores.items()
-            if math.isclose(score, best_score, rel_tol=1e-12, abs_tol=1e-12)
-        ]
-        return self._random.choice(best_arms)
+        return self.controller.select_action()
 
     def update(self, arm: int, reward: float) -> None:
-        if arm not in self.counts:
-            raise ValueError(f"unknown retrieval depth: {arm}")
-        if not math.isfinite(reward) or not 0.0 <= reward <= 1.0:
-            raise ValueError("reward must be a finite value between 0 and 1")
-        self.counts[arm] += 1
-        self.reward_sums[arm] += reward
+        self.controller.record_feedback(arm, reward)
 
 
 def score_response(case: dict[str, Any], response: dict[str, Any]) -> dict[str, float]:
-    """Score one response using keyword coverage and citation precision."""
+    """Score an outcome with the production reward engine."""
+    from docurag.adaptive import EvaluationInput, compute_reward
+
     abstaining = bool(response["is_abstaining"])
-    relevant_ids = set(case["relevant_chunk_ids"])
-    citations = response.get("citations", [])
+    relevant_ids = set(case.get("expected_chunk_ids", case.get("relevant_chunk_ids", [])))
+    citations = [
+        str(item.get("chunk_id")) if isinstance(item, dict) else str(item)
+        for item in response.get("citations", [])
+    ]
 
     if case["is_answerable"]:
         expected_keywords = case["expected_keywords"]
@@ -108,7 +104,14 @@ def score_response(case: dict[str, Any], response: dict[str, Any]) -> dict[str, 
         answer_accuracy = float(abstaining)
         citation_accuracy = float(abstaining and not citations)
 
-    reward = (answer_accuracy + citation_accuracy) / 2.0
+    answer_correct = bool(answer_accuracy == 1.0)
+    reward = compute_reward(EvaluationInput(
+        query_id=str(case.get("id", "evaluation-case")), answerable=bool(case["is_answerable"]),
+        abstained=abstaining, answer_correct=answer_correct,
+        is_hallucination=not bool(response.get("nli_passed", True)),
+        cited_chunk_ids=tuple(citations), expected_chunk_ids=tuple(relevant_ids),
+        latency_ms=float(response.get("latency_ms", 0.0)),
+    ))
     return {
         "reward": reward,
         "answer_accuracy": answer_accuracy,
@@ -130,25 +133,31 @@ def _validate_benchmark(cases: Any) -> tuple[list[dict[str, Any]], list[dict[str
     if any(not isinstance(case, dict) for case in cases):
         raise ValueError("every benchmark case must be a JSON object")
     train = [case for case in cases if case.get("split") == "train"]
-    held_out = [case for case in cases if case.get("split") == "held_out"]
+    held_out = [case for case in cases if case.get("split") in {"held_out", "test"}]
     if not train or not held_out:
         raise ValueError("benchmark requires non-empty train and held_out splits")
-    required = {"id", "query", "relevant_chunk_ids", "is_answerable", "expected_keywords"}
+    required = {"id", "query", "expected_keywords"}
     for case in cases:
-        missing = required.difference(case)
+        if "is_answerable" not in case and "answerable" in case:
+            case["is_answerable"] = case["answerable"]
+        if "relevant_chunk_ids" not in case and "expected_chunk_ids" in case:
+            case["relevant_chunk_ids"] = case["expected_chunk_ids"]
+        required_with_answerability = required | {"is_answerable"}
+        missing = required_with_answerability.difference(case)
         if missing:
             raise ValueError(f"benchmark case is missing fields: {sorted(missing)}")
         if not case["query"].strip():
             raise ValueError(f"benchmark case {case['id']} has an empty query")
-        if case.get("split") not in {"train", "held_out"}:
+        if case.get("split") not in {"train", "validation", "held_out", "test"}:
             raise ValueError(f"benchmark case {case['id']} has an unsupported split")
-        if not isinstance(case["relevant_chunk_ids"], list):
-            raise ValueError(f"relevant_chunk_ids must be a list for case {case['id']}")
+        expected_ids = case.get("expected_chunk_ids", case.get("relevant_chunk_ids"))
+        if not isinstance(expected_ids, list):
+            raise ValueError(f"expected_chunk_ids must be a list for case {case['id']}")
         if not isinstance(case["expected_keywords"], list):
             raise ValueError(f"expected_keywords must be a list for case {case['id']}")
         if not isinstance(case["is_answerable"], bool):
             raise ValueError(f"is_answerable must be a boolean for case {case['id']}")
-        if bool(case["is_answerable"]) != bool(case["relevant_chunk_ids"]):
+        if bool(case["is_answerable"]) != bool(expected_ids):
             raise ValueError(
                 f"answerability and relevant_chunk_ids disagree for case {case['id']}"
             )
@@ -173,7 +182,8 @@ def _build_pipelines(use_cross_encoder: bool) -> dict[int, Any]:
         k: HybridRAGPipeline(
             chunks_path=chunks_path,
             top_k_retrieve=k,
-            top_k_rerank=RERANK_K,
+            # Context depth is the selected action, never a fixed value.
+            top_k_rerank=k,
             hybrid_retriever=retriever,
             cross_encoder_reranker=reranker,
             use_cross_encoder=use_cross_encoder,
@@ -253,8 +263,9 @@ def run_experiment(
                     selected_k=k,
                 )
                 case_results[system] = row
+            # Final-test policy is frozen: held-out labels are metrics only,
+            # never feedback for the learner.
             adaptive_result = case_results["ucb1"]
-            policy.update(selected_k, adaptive_result["reward"])
             per_question.extend(case_results.values())
 
     per_seed = _aggregate_per_seed(per_question)
@@ -428,7 +439,7 @@ def _write_report(
         f"- Held-out questions per seed: {held_out_count}; UCB training questions: {train_count}.",
         f"- Random seeds: {', '.join(map(str, seeds))}.",
         "- Baseline: fixed retrieval depth of 5; adaptive policy: UCB1 over depths 1–5.",
-        f"- Reranker: {'cross-encoder' if use_cross_encoder else 'hybrid-confidence ordering'}; rerank depth: {RERANK_K}.",
+        f"- Reranker: {'cross-encoder' if use_cross_encoder else 'hybrid-confidence ordering'}; final context depth equals selected k (3, 5, or 8).",
         "- Reward = 0.5 × answer accuracy + 0.5 × citation accuracy, on a 0–1 scale.",
         "- Answer accuracy is expected-keyword coverage for answerable questions and correct abstention for unanswerable questions.",
         "- Citation accuracy is citation precision for answerable questions; an unanswerable question scores 1 only when the system abstains without citing.",

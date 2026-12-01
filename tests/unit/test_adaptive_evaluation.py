@@ -42,7 +42,7 @@ def test_ucb1_explores_each_arm_then_favors_higher_reward() -> None:
 def test_ucb1_rejects_invalid_rewards() -> None:
     policy = adaptive_evaluation.UCB1Policy(arms=(1,), seed=1)
 
-    with pytest.raises(ValueError, match="between 0 and 1"):
+    with pytest.raises(ValueError, match="finite"):
         policy.update(1, math.nan)
 
 
@@ -59,7 +59,8 @@ def test_response_scoring_includes_abstention_and_citation_precision() -> None:
     }
     metrics = adaptive_evaluation.score_response(answerable_case, answerable_response)
     assert metrics == {
-        "reward": 0.75,
+        # 0.65 answer reward + citation F1 contribution - wrong-citation penalty.
+        "reward": pytest.approx(0.7833333333333333),
         "answer_accuracy": 1.0,
         "citation_accuracy": 0.5,
     }

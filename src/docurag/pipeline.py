@@ -41,12 +41,20 @@ class HybridRAGPipeline:
         hybrid_retriever: Any | None = None,
         cross_encoder_reranker: Any | None = None,
         use_cross_encoder: bool = True,
+        adaptive_controller: Any | None = None,
+        candidate_pool_k: int | None = None,
+        generator: Any | None = None,
+        audit_fn: Any | None = None,
     ) -> None:
         self.chunks_path = Path(chunks_path)
         if top_k_retrieve < 1 or top_k_rerank < 1:
             raise ValueError("top_k_retrieve and top_k_rerank must be at least 1")
         self.top_k_retrieve = top_k_retrieve
         self.top_k_rerank = top_k_rerank
+        self.adaptive_controller = adaptive_controller
+        self.candidate_pool_k = max(candidate_pool_k or top_k_retrieve, 8)
+        self.generator = generator
+        self.audit_fn = audit_fn
 
         if hybrid_retriever is None:
             from docurag.retrieval.hybrid_search import HybridRetriever
@@ -62,14 +70,34 @@ class HybridRAGPipeline:
         self.cross_encoder_reranker = cross_encoder_reranker
         self.abstention_engine = AbstentionEngine(confidence_threshold=confidence_threshold)
 
-    def run(self, query: str) -> Dict[str, Any]:
+    def run(
+        self,
+        query: str,
+        *,
+        ground_truth: Dict[str, Any] | None = None,
+        train: bool = False,
+    ) -> Dict[str, Any]:
         """Execute the complete RAG pipeline for a given user query."""
         started_at = time.perf_counter()
         query = query.strip()
         if not query:
             raise ValueError("query must not be empty")
 
-        retrieved_results = self.hybrid_retriever.retrieve(query, top_k=self.top_k_retrieve)
+        selected_k = (
+            int(self.adaptive_controller.select_action())
+            if self.adaptive_controller is not None
+            else self.top_k_rerank
+        )
+        if selected_k < 1:
+            raise ValueError("selected retrieval depth must be positive")
+        retrieve_started = time.perf_counter()
+        retrieve_k = (
+            max(self.candidate_pool_k, selected_k)
+            if self.adaptive_controller is not None
+            else self.top_k_retrieve
+        )
+        retrieved_results = self.hybrid_retriever.retrieve(query, top_k=retrieve_k)
+        retrieval_latency_ms = (time.perf_counter() - retrieve_started) * 1000
         candidate_by_id: Dict[str, Dict[str, Any]] = {}
         usable_results = []
         query_terms = _evidence_terms(query)
@@ -96,11 +124,13 @@ class HybridRAGPipeline:
             }
             usable_results.append(result)
 
+        rerank_started = time.perf_counter()
+        final_context_k = selected_k if self.adaptive_controller is not None else self.top_k_rerank
         if self.cross_encoder_reranker is not None and usable_results:
             ranked_results = self.cross_encoder_reranker.rerank(
                 query,
                 usable_results,
-                top_k=self.top_k_rerank,
+                top_k=final_context_k,
             )
             reranked_passages = []
             for result in ranked_results:
@@ -113,12 +143,14 @@ class HybridRAGPipeline:
                 candidate_by_id.values(),
                 key=lambda passage: self.abstention_engine.confidence_score(passage),
                 reverse=True,
-            )[: self.top_k_rerank]
+            )[:final_context_k]
+
+        reranking_latency_ms = (time.perf_counter() - rerank_started) * 1000
 
         is_abstaining, abstention_reason = self.abstention_engine.evaluate_answerability(reranked_passages)
 
         if is_abstaining:
-            return {
+            result = {
                 "query": query,
                 "is_abstaining": True,
                 "abstention_reason": abstention_reason,
@@ -127,7 +159,14 @@ class HybridRAGPipeline:
                 "retrieved_chunks": retrieved_results,
                 "reranked_chunks": reranked_passages,
                 "latency_ms": round((time.perf_counter() - started_at) * 1000, 2),
+                "selected_k": selected_k,
+                "actual_context_count": len(reranked_passages),
+                "retrieval_latency_ms": retrieval_latency_ms,
+                "reranking_latency_ms": reranking_latency_ms,
+                "generation_latency_ms": 0.0,
+                "audit_latency_ms": 0.0,
             }
+            return self._apply_feedback(result, ground_truth, train)
 
         citations = []
         for chunk in reranked_passages:
@@ -140,22 +179,70 @@ class HybridRAGPipeline:
                 "line_start": metadata.get("line_start"),
                 "line_end": metadata.get("line_end"),
             })
-        answer_parts = []
-        for passage in reranked_passages:
-            section_title = passage.get("section_title") or "Documentation"
-            answer_parts.append(
-                f"**{section_title}** (Chunk `{passage['chunk_id']}`): "
-                f"{passage['content'].strip()}"
-            )
-        answer_text = "Based on the retrieved documentation:\n\n" + "\n\n".join(answer_parts)
+        generation_started = time.perf_counter()
+        if self.generator is not None:
+            generated = self.generator.generate(query, reranked_passages)
+            answer_text = generated["answer"]
+            citation_ids = list(generated.get("citations", []))
+            citations = [citation for citation in citations if citation["chunk_id"] in citation_ids]
+        else:
+            answer_parts = []
+            for passage in reranked_passages:
+                section_title = passage.get("section_title") or "Documentation"
+                answer_parts.append(
+                    f"**{section_title}** (Chunk `{passage['chunk_id']}`): "
+                    f"{passage['content'].strip()}"
+                )
+            answer_text = "Based on the retrieved documentation:\n\n" + "\n\n".join(answer_parts)
+        generation_latency_ms = (time.perf_counter() - generation_started) * 1000
+        audit_started = time.perf_counter()
+        audit = self.audit_fn(query, answer_text, reranked_passages) if self.audit_fn else {}
+        audit_latency_ms = (time.perf_counter() - audit_started) * 1000
 
-        return {
+        result = {
             "query": query,
-            "is_abstaining": False,
+            "is_abstaining": bool(audit.get("abstained", False)),
             "abstention_reason": None,
-            "answer": answer_text,
+            "answer": audit.get("final_answer", answer_text),
             "citations": citations,
             "retrieved_chunks": retrieved_results,
             "reranked_chunks": reranked_passages,
             "latency_ms": round((time.perf_counter() - started_at) * 1000, 2),
+            "selected_k": selected_k,
+            "actual_context_count": len(reranked_passages),
+            "nli_passed": bool(audit.get("nli_passed", True)),
+            "retrieval_latency_ms": retrieval_latency_ms,
+            "reranking_latency_ms": reranking_latency_ms,
+            "generation_latency_ms": generation_latency_ms,
+            "audit_latency_ms": audit_latency_ms,
         }
+        return self._apply_feedback(result, ground_truth, train)
+
+    def _apply_feedback(
+        self, result: Dict[str, Any], ground_truth: Dict[str, Any] | None, train: bool
+    ) -> Dict[str, Any]:
+        """Score labelled training outcomes using the sole production reward API."""
+        result["reward"] = None
+        if self.adaptive_controller is None or ground_truth is None:
+            return result
+        from docurag.adaptive import EvaluationInput, build_feedback
+
+        expected = tuple(ground_truth.get("expected_chunk_ids", ground_truth.get("relevant_chunk_ids", [])))
+        answerable = bool(ground_truth.get("answerable", ground_truth.get("is_answerable", bool(expected))))
+        expected_keywords = ground_truth.get("expected_keywords", [])
+        answer = str(result["answer"]).casefold()
+        answer_correct = bool(not expected_keywords or all(str(word).casefold() in answer for word in expected_keywords))
+        cited = tuple(str(c["chunk_id"]) for c in result["citations"])
+        evaluation = EvaluationInput(
+            query_id=str(ground_truth.get("id", result["query"])), answerable=answerable,
+            abstained=bool(result["is_abstaining"]), answer_correct=answer_correct,
+            is_hallucination=not bool(result.get("nli_passed", True)), cited_chunk_ids=cited,
+            expected_chunk_ids=expected, latency_ms=float(result["latency_ms"]),
+            selected_k=int(result["selected_k"]),
+        )
+        feedback = build_feedback(
+            evaluation, controller=self.adaptive_controller if train else None
+        )
+        result["reward"] = feedback.reward
+        result["feedback"] = feedback.to_dict()
+        return result

@@ -126,6 +126,15 @@ class AdaptiveController:
             self.save_state()
         return outcome
 
+    def update(self, action: int, reward: float) -> RewardOutcome:
+        """Backward-compatible alias for :meth:`record_feedback`.
+
+        New integrations must use ``record_feedback`` so the source of the
+        value is explicit.  Keeping this tiny delegation prevents older
+        callers from maintaining a second update implementation.
+        """
+        return self.record_feedback(action, reward)
+
     def get_statistics(self) -> dict[str, Any]:
         """Return current learner statistics and decision-log metadata."""
         statistics = self.bandit.get_statistics()
